@@ -1,0 +1,23 @@
+#!/bin/bash
+
+PASTA_WEB="/var/www/html"
+NOME_USER="Alexandre"
+
+if [ "$EUID" -ne 0 ]; then 
+  echo "Execute como root"
+  exit
+fi
+
+apt update -qq -y
+
+if ! dpkg -l | grep -q nginx; then
+    apt install -y nginx -qq
+fi
+
+echo "<h1>Servidor de $NOME_USER</h1>" > $PASTA_WEB/index.html
+echo "<p>Status: Online - $(date)</p>" >> $PASTA_WEB/index.html
+
+systemctl restart nginx
+systemctl enable nginx
+
+echo "Sucesso!"
